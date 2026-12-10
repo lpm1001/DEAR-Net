@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DEAR-Net: Depth-Adaptive Elastic Attention Routing for 4D Point Cloud Action Recognition</title>
+  <meta name="description" content="DEAR-Net jointly adapts local spatiotemporal support geometry (DA-EEQ) and internal token-to-token self-attention routing (SA-MR + BSL) for embodied 4D point-cloud action recognition." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0b1b2b; --navy-2: #1c3550;
+      --hero: #e6edf5; --hero-2: #eef3f8; --hero-line: #cfdae6;
+      --ink: #0f172a; --text: #334155; --muted: #556275; --faint: #64748b;
+      --line: #e2e8f0; --line-2: #cbd5e1; --band: #f8fafc; --band-2: #f1f5f9;
+      --teal: #0e7c86; --teal-ink: #0a5e66; --teal-50: #eff9fa; --teal-100: #d5f0f2; --teal-200: #a8dfe3;
+      --coral: #c85a32; --coral-50: #fef2ee;
+      --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sh-1: 0 1px 2px rgba(15, 23, 42, .06);
+      --sh-2: 0 1px 2px rgba(15, 23, 42, .05), 0 8px 24px -12px rgba(15, 23, 42, .16);
+      --sh-3: 0 2px 6px rgba(15, 23, 42, .06), 0 20px 44px -20px rgba(15, 23, 42, .25);
+      --r: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans); color: var(--ink); background: #fff;
+      line-height: 1.65; -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    /* Sticky Modern-Lab Header */
+    .hdr {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, .94);
+      border-bottom: 1px solid rgba(15, 23, 42, .08);
+      backdrop-filter: saturate(180%) blur(12px);
+    }
+    .hdr-in {
+      max-width: 1080px; margin: 0 auto; padding: 0 24px;
+      height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+    .brand b { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; color: var(--teal); }
+    .brand span { padding-left: 12px; border-left: 1px solid var(--line-2); font-size: 13px; color: var(--muted); font-weight: 500; }
+    .pills {
+      display: flex; align-items: center; gap: 3px; list-style: none;
+      padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--band-2);
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 30px; padding: 0 13px; border-radius: 999px;
+      text-decoration: none; color: var(--text); font-size: 13px; font-weight: 500;
+      transition: all .15s ease;
+    }
+    .pill .n { font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+    .pill:hover { background: #fff; color: var(--ink); box-shadow: var(--sh-1); }
+    .pill.active { background: var(--navy); color: #fff; }
+    .pill.active .n { color: #7dd3fc; }
+    @media (max-width: 860px) { .pills, .brand span { display: none; } }
+
+    /* Hero Band (slate-blue fade into page) */
+    .hero {
+      background: linear-gradient(180deg, var(--hero) 0%, var(--hero-2) 65%, #fff 100%);
+      padding: 46px 0 24px;
+    }
+    .status {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 13px; border-radius: 999px;
+      background: #fff; border: 1px solid var(--hero-line);
+      font-size: 12.5px; font-weight: 600; color: var(--teal-ink);
+      margin-bottom: 18px; box-shadow: var(--sh-1);
+    }
+    .status i { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); display: inline-block; }
+    h1.title {
+      font-size: clamp(1.85rem, 3.2vw, 2.55rem); font-weight: 800; line-height: 1.18;
+      letter-spacing: -0.025em; color: var(--navy); max-width: 920px; margin-bottom: 16px;
+    }
+    .takeaway {
+      font-size: 1.12rem; color: var(--ink); font-weight: 500; max-width: 820px; margin-bottom: 12px;
+    }
+    .contrib { font-size: 0.96rem; color: var(--text); max-width: 840px; margin-bottom: 22px; }
+    .contrib b { color: var(--teal-ink); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 18px; border-radius: 10px; text-decoration: none;
+      font-size: 14px; font-weight: 600; transition: all .15s ease;
+      border: 1px solid var(--line-2); background: #fff; color: var(--ink); box-shadow: var(--sh-1);
+    }
+    .btn:hover { border-color: var(--teal); color: var(--teal-ink); transform: translateY(-1px); }
+    .btn-solid { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn-solid:hover { background: var(--navy-2); color: #fff; border-color: var(--navy-2); }
+    .btn-teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn-teal:hover { background: var(--teal-ink); color: #fff; }
+
+    /* Teaser Video Card */
+    .card {
+      background: #fff; border: 1px solid var(--line); border-radius: var(--r);
+      box-shadow: var(--sh-3); overflow: hidden;
+    }
+    .frame-16x9 { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #fff; }
+    .frame-16x9 video, .frame-16x9 img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .teaser-cap {
+      padding: 16px 22px; background: var(--band); border-top: 1px solid var(--line);
+      font-size: 0.91rem; color: var(--text);
+    }
+    .teaser-cap b { color: var(--ink); }
+
+    /* Key Stats Strip */
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 28px 0 12px;
+    }
+    @media (max-width: 820px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat {
+      background: #fff; border: 1px solid var(--line); border-radius: 14px;
+      padding: 18px 18px 16px; box-shadow: var(--sh-1);
+    }
+    .stat b { display: block; font-size: 1.75rem; font-weight: 800; color: var(--teal); letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 6px; }
+    .stat .lbl { font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
+
+    /* On This Page TOC Cards */
+    .toc-sec { padding: 34px 0 42px; }
+    .toc-h { font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 14px; }
+    .toc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; list-style: none; }
+    @media (max-width: 860px) { .toc-grid { grid-template-columns: repeat(2, 1fr); } }
+    .toc-card {
+      display: flex; flex-direction: column; height: 100%;
+      padding: 16px 18px; border-radius: 14px; border: 1px solid var(--line);
+      background: #fff; text-decoration: none; color: inherit; box-shadow: var(--sh-1);
+      transition: all .16s ease;
+    }
+    .toc-card:hover { border-color: var(--teal-200); box-shadow: var(--sh-2); transform: translateY(-2px); }
+    .toc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .toc-n { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--teal); }
+    .mk { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--teal-50); color: var(--teal-ink); border: 1px solid var(--teal-200); }
+    .toc-t { font-size: 0.96rem; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+    .toc-d { font-size: 0.83rem; color: var(--muted); flex-grow: 1; }
+
+    /* Numbered Content Sections */
+    .sec { padding: 54px 0; border-top: 1px solid var(--line); }
+    .sec.alt { background: var(--band); }
+    .sec-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 18px; }
+    .sec-n { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--teal); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+    .sec-t { font-size: 1.55rem; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; }
+    .sec-lead { font-size: 0.98rem; color: var(--muted); max-width: 520px; }
+    .prose { font-size: 0.96rem; color: var(--text); max-width: 860px; margin-bottom: 24px; }
+
+    /* Interactive Card */
+    .icard {
+      background: #fff; border: 1px solid var(--line); border-radius: var(--r);
+      box-shadow: var(--sh-2); overflow: hidden; margin-top: 16px;
+    }
+    .icard-hd {
+      padding: 16px 22px; border-bottom: 1px solid var(--line); background: var(--band);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .icard-t { font-size: 1.02rem; font-weight: 700; color: var(--ink); }
+    .icard-bd { padding: 22px; }
+
+    /* Interactive DA-EEQ Slider Explorer */
+    .slider-row {
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px;
+      padding: 14px 18px; background: var(--band); border-radius: 12px; border: 1px solid var(--line);
+    }
+    .slider-row label { font-size: 0.9rem; font-weight: 600; color: var(--ink); }
+    .slider-row input[type="range"] { flex: 1; min-width: 200px; accent-color: var(--teal); cursor: pointer; }
+    .pill-val { font-family: var(--mono); font-size: 0.88rem; font-weight: 600; padding: 4px 10px; border-radius: 8px; background: #fff; border: 1px solid var(--line-2); color: var(--teal-ink); }
+    .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 760px) { .sim-grid { grid-template-columns: 1fr; } }
+    .sim-box { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: #fff; }
+    .sim-box h4 { font-size: 0.92rem; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .sim-svg { width: 100%; height: 210px; display: block; background: var(--band); border-radius: 8px; }
+
+    /* Benchmark Segmented Tabs */
+    .seg { display: inline-flex; padding: 4px; background: var(--band-2); border-radius: 11px; gap: 4px; }
+    .seg button {
+      border: none; background: transparent; padding: 7px 14px; border-radius: 8px;
+      font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
+      transition: all .15s;
+    }
+    .seg button.active { background: #fff; color: var(--ink); box-shadow: var(--sh-1); }
+    table.bench { width: 100%; border-collapse: collapse; font-size: 0.91rem; }
+    table.bench th {
+      text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--line-2);
+      font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted);
+    }
+    table.bench td { padding: 10px 12px; border-bottom: 1px solid var(--line); color: var(--text); }
+    table.bench tr.ours td { background: var(--teal-50); font-weight: 700; color: var(--navy); }
+    table.bench td.num, table.bench th.num { text-align: right; font-family: var(--mono); }
+    .gain { color: var(--teal); font-weight: 700; }
+
+    /* Method 3-column cards */
+    .mgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+    @media (max-width: 820px) { .mgrid { grid-template-columns: 1fr; } }
+    .mcard { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px; box-shadow: var(--sh-1); }
+    .mcard .tag { font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--teal); margin-bottom: 6px; display: block; }
+    .mcard h3 { font-size: 1.02rem; color: var(--navy); margin-bottom: 8px; }
+    .mcard p { font-size: 0.88rem; color: var(--muted); }
+
+    /* Code / BibTeX */
+    pre.code {
+      background: var(--navy); color: #e2e8f0; border-radius: 12px; padding: 18px 20px;
+      overflow-x: auto; font-family: var(--mono); font-size: 0.83rem; line-height: 1.6;
+    }
+    footer {
+      padding: 36px 0; border-top: 1px solid var(--line); background: var(--band);
+      text-align: center; font-size: 0.86rem; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="#top"><b>DEAR-Net</b><span>Embodied 4D Point Cloud Action Recognition</span></a>
+    <nav aria-label="Sections">
+      <ol class="pills">
+        <li><a class="pill active" href="#pipeline"><span class="n">01</span>Pipeline Demo</a></li>
+        <li><a class="pill" href="#daeeq-lab"><span class="n">02</span>DA-EEQ Explorer</a></li>
+        <li><a class="pill" href="#benchmarks"><span class="n">03</span>Benchmarks</a></li>
+        <li><a class="pill" href="#method"><span class="n">04</span>Method &amp; Code</a></li>
+      </ol>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <p class="status"><i></i>IEEE TPAMI Submission &middot; Code &amp; Demo</p>
+    <h1 class="title">DEAR-Net: Depth-Adaptive Elastic Attention Routing for 4D Point Cloud Action Recognition</h1>
+    <p class="takeaway">Fixed input point budgets hide severe range-induced geometric collapse—embodied 4D encoders must adapt both local support geometry and internal token interactions before pooling.</p>
+    <p class="contrib"><b>DEAR-Net</b> couples <b>DA-EEQ</b> (18-scalar input-conditioned ellipsoidal querying), <b>SA-MR</b> (sample-adaptive mask routing inside every self-attention layer), and <b>BSL</b> (training-only branch specialization regularization) on a hierarchical multi-granularity 4D transformer.</p>
+    <div class="actions">
+      <a class="btn btn-solid" href="https://github.com/lpm1001/DEAR-Net">Code on GitHub</a>
+      <a class="btn btn-teal" href="#daeeq-lab">Interactive DA-EEQ Explorer</a>
+      <a class="btn" href="#method">Quick Start</a>
+    </div>
+
+    <!-- Hero Full-Pipeline Concept Video -->
+    <figure class="card" id="pipeline">
+      <div class="frame-16x9">
+        <video autoplay loop muted playsinline controls poster="assets/dearnet_pipeline_poster.jpg">
+          <source src="assets/dearnet_pipeline_demo.mp4" type="video/mp4" />
+          <img src="assets/dearnet_pipeline_demo.gif" alt="DEAR-Net Full Recognition Pipeline Concept Demo" />
+        </video>
+      </div>
+      <figcaption class="teaser-cap">
+        <b>Complete DEAR-Net recognition pipeline on a real 4D ACTIVE video (18&nbsp;s walkthrough).</b> (1)&nbsp;A real 16-frame 4D human <i>Waving</i> sequence thins as mobile-robot range increases from 6&nbsp;m to 24&nbsp;m (&gamma;<sub>eff</sub>: 0.82 &rarr; 0.28, local neighbors 80 &rarr; 17). (2)&nbsp;<b>DA-EEQ</b> tracks the moving waving arm with an elastic anisotropic ellipsoid, continuously recovering moving distal limb points missed by an isotropic sphere. (3)&nbsp;<b>SA-MR</b> dynamically groups tokens and modulates real Layer-1 96&times;96 self-attention pre-softmax across temporal tube steps. (4)&nbsp;Fixed multi-scale fusion accurately classifies <i>Waving</i> (0.52) and <i>Rubbing Hands</i> (0.86) where Static EEQ fails.
+      </figcaption>
+    </figure>
+
+    <!-- Key Numbers -->
+    <div class="stats">
+      <div class="stat"><b>61.79%</b><span class="lbl">ACTIVE (12&times;768) Top-1 accuracy (+1.69&nbsp;pp over ACTIVE-PC, +4.36&nbsp;pp over fixed ball)</span></div>
+      <div class="stat"><b>+2.3 pp</b><span class="lbl">Gain on outdoor LiDAR HmPEAR (78.5% Top-1) and multi-label JRDB-Act (37.0% mAP)</span></div>
+      <div class="stat"><b>1.86%</b><span class="lbl">15-bin Expected Calibration Error—nearly halved vs. Static EEQ (3.58%, &minus;48% relative)</span></div>
+      <div class="stat"><b>+0.69 ms</b><span class="lbl">Median single-clip latency overhead on RTX 4090 with only 1.39% control parameters</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="toc-sec">
+  <div class="wrap">
+    <h2 class="toc-h">On this page</h2>
+    <ol class="toc-grid">
+      <li><a class="toc-card" href="#pipeline"><span class="toc-top"><span class="toc-n">01</span><span class="mk">Video</span></span><span class="toc-t">Full-Pipeline Concept Video</span><span class="toc-d">15-second visual walkthrough from 4D geometric collapse to multi-scale action probabilities.</span></a></li>
+      <li><a class="toc-card" href="#daeeq-lab"><span class="toc-top"><span class="toc-n">02</span><span class="mk">Interactive</span></span><span class="toc-t">Interactive DA-EEQ Scaling</span><span class="toc-d">Drag sensor distance from 6&nbsp;m to 26&nbsp;m to compare Fixed Ball vs. DA-EEQ support live.</span></a></li>
+      <li><a class="toc-card" href="#benchmarks"><span class="toc-top"><span class="toc-n">03</span><span class="mk">Interactive</span></span><span class="toc-t">Four Embodied Benchmarks</span><span class="toc-d">Switch across ACTIVE, HmPEAR, JRDB-Act, NTU RGB+D 60, and controlled ablations.</span></a></li>
+      <li><a class="toc-card" href="#method"><span class="toc-top"><span class="toc-n">04</span><span class="mk">Architecture</span></span><span class="toc-t">Method &amp; Reproducibility</span><span class="toc-d">Architecture overview, module breakdown, and single-command training scripts.</span></a></li>
+    </ol>
+  </div>
+</section>
+
+<!-- Section 02: Interactive DA-EEQ Explorer -->
+<section class="sec alt" id="daeeq-lab">
+  <div class="wrap">
+    <div class="sec-hd">
+      <div><p class="sec-n">02 &middot; Interactive Explorer</p><h2 class="sec-t">How DA-EEQ Adapts Local Support With Distance</h2></div>
+      <p class="sec-lead">Slide sensor range to inspect real-time distal extremity recovery vs. an isotropic sphere.</p>
+    </div>
+    <p class="prose">Because angular scan spacing grows linearly with distance, distal hands and limbs thin out much faster than the core torso. Keeping an isotropic sphere small starves sparse limbs of neighbors; enlarging it uniformly floods perpendicular torso clutter. DA-EEQ learns 18 lightweight diagonal axis-scaling scalars conditioned on the clip's scale-invariant radial extent proxy <i>q<sub>t</sub></i>.</p>
+
+    <div class="icard">
+      <div class="icard-hd">
+        <span class="icard-t">Interactive Support Geometry Comparison (Near Dense &rarr; Far Sparse)</span>
+        <span class="mk">Drag slider</span>
+      </div>
+      <div class="icard-bd">
+        <div class="slider-row">
+          <label for="rangeSlider">Sensor-to-Human Distance:</label>
+          <input id="rangeSlider" type="range" min="6" max="26" step="0.5" value="22" />
+          <span class="pill-val" id="rangeVal">22.0 m (Far / Sparse)</span>
+          <span class="pill-val" id="effVal">&gamma;_eff = 0.36</span>
+        </div>
+        <div class="sim-grid">
+          <div class="sim-box">
+            <h4><span>Fixed Ball (Isotropic, r = 0.18)</span><span id="fixedStat" style="color:var(--coral);font-family:var(--mono);font-size:0.84rem;"></span></h4>
+            <svg id="svgFixed" class="sim-svg" viewBox="0 0 420 210"></svg>
+          </div>
+          <div class="sim-box">
+            <h4><span style="color:var(--teal);">DA-EEQ Elastic Ellipsoid</span><span id="daeeqStat" style="color:var(--teal);font-family:var(--mono);font-size:0.84rem;"></span></h4>
+            <svg id="svgDaeeq" class="sim-svg" viewBox="0 0 420 210"></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 03: Interactive Benchmarks -->
+<section class="sec" id="benchmarks">
+  <div class="wrap">
+    <div class="sec-hd">
+      <div><p class="sec-n">03 &middot; Quantitative Results</p><h2 class="sec-t">Consistent Gains Across Four Embodied 4D Benchmarks</h2></div>
+      <div class="seg" role="tablist">
+        <button type="button" class="active" data-tab="main">4 Benchmarks</button>
+        <button type="button" data-tab="ablation">Controlled Ablation</button>
+        <button type="button" data-tab="efficiency">RTX 4090 Efficiency</button>
+      </div>
+    </div>
+
+    <div class="icard">
+      <div class="icard-bd" id="benchTableWrap"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 04: Architecture & Quick Start -->
+<section class="sec alt" id="method">
+  <div class="wrap">
+    <div class="sec-hd">
+      <div><p class="sec-n">04 &middot; Method &amp; Code</p><h2 class="sec-t">DEAR-Net Architecture &amp; Quick Start</h2></div>
+      <p class="sec-lead">Joint geometric and internal attention adaptation with zero inference overhead from BSL.</p>
+    </div>
+    <div class="card" style="padding:18px;background:#fff;">
+      <img src="assets/overview.png" alt="DEAR-Net Overview Architecture" style="width:100%;display:block;border-radius:8px;" />
+    </div>
+    <div class="mgrid">
+      <div class="mcard"><span class="tag">MODULE 01 &middot; 18 SCALARS</span><h3>DA-EEQ</h3><p>Computes dimensionless radial extent <i>q<sub>t</sub></i> after unit-ball normalization and applies level-specific diagonal scaling <i>D<sub>&ell;,t</sub></i> reused across temporal windows for zero static-point drift.</p></div>
+      <div class="mcard"><span class="tag">MODULE 02 &middot; PRE-SOFTMAX</span><h3>SA-MR</h3><p>Learns unsupervised straight-through token groups <i>A</i><sup>(&ell;)</sup> and predicts per-sample branch mask strengths <b>&rho;</b><sup>(<i>b</i>)</sup> &isin; (0, 2)<sup>3</sup> injected directly into every self-attention head.</p></div>
+      <div class="mcard"><span class="tag">MODULE 03 &middot; TRAINING ONLY</span><h3>BSL Regularizer</h3><p>Combines per-sample sharpness entropy and mini-batch balance squared error as a quadratic-balance mutual-information proxy—discarded completely at inference.</p></div>
+    </div>
+    <div style="margin-top:26px;">
+      <h3 style="font-size:1rem;color:var(--navy);margin-bottom:10px;">Quick Start (ACTIVE 12&times;768)</h3>
+      <pre class="code">git clone https://github.com/lpm1001/DEAR-Net.git &amp;&amp; cd DEAR-Net
+pip install -r requirements.txt
+cd modules &amp;&amp; python setup.py install &amp;&amp; cd ..
+
+python train.py \
+  --dataset active --data-path /path/to/ACTIVE_PC_FINAL --data-meta datasets/active.list \
+  --model ACTIVEPC_MoE_v38_nogate_special_loss --geometry full --routing sample --bsl \
+  --clip-len 12 --num-points 768 --batch-size 16 --epochs 50 --lb-weight 0.01</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">DEAR-Net Project Page &middot; Built upon ACTIVE-PC &amp; P4Transformer</div>
+</footer>
+
+<script>
+// 1. Interactive DA-EEQ 2D Projection Support Explorer
+(function() {
+  const slider = document.getElementById('rangeSlider');
+  const rangeVal = document.getElementById('rangeVal');
+  const effVal = document.getElementById('effVal');
+  const fixedStat = document.getElementById('fixedStat');
+  const daeeqStat = document.getElementById('daeeqStat');
+  const svgF = document.getElementById('svgFixed');
+  const svgD = document.getElementById('svgDaeeq');
+
+  // Deterministic synthetic torso + outstretched arm/hand point cloud
+  let seed = 42;
+  const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+  const pts = [];
+  // Torso points (left side x in [45..165], y in [20..190])
+  for (let i = 0; i < 150; i++) pts.push({ x: 55 + rand() * 115, y: 18 + rand() * 174, kind: 'torso', keep: rand() });
+  // Forearm points (x in [165..265], y in [88..124])
+  for (let i = 0; i < 55; i++) pts.push({ x: 165 + rand() * 100, y: 88 + rand() * 34, kind: 'arm', keep: rand() });
+  // Distal hand points (x in [268..352], y in [86..126])
+  for (let i = 0; i < 28; i++) pts.push({ x: 268 + rand() * 82, y: 86 + rand() * 38, kind: 'hand', keep: rand() });
+
+  const cx = 218, cy = 105, rFixed = 54;
+
+  function render() {
+    const d = parseFloat(slider.value);
+    const s = (d - 6) / 20; // 0..1
+    const regime = s < 0.35 ? 'Near / Dense' : (s < 0.72 ? 'Mid' : 'Far / Sparse');
+    const gamma = (0.82 - 0.54 * s).toFixed(2);
+    rangeVal.textContent = `${d.toFixed(1)} m (${regime})`;
+    effVal.textContent = `γ_eff = ${gamma}`;
+
+    // DA-EEQ stretches horizontally along limb (56 -> 146) while keeping vertical semi-axis tight (52 -> 34)
+    const rx = 56 + 90 * s;
+    const ry = 52 - 18 * s;
+
+    // Thin points as distance grows (distal hand thins slightly too)
+    const active = pts.filter(p => p.keep > s * 0.55);
+
+    let fHand = 0, dHand = 0, totHand = 0, fTorso = 0, dTorso = 0;
+    let htmlF = `<circle cx="${cx}" cy="${cy}" r="${rFixed}" fill="rgba(100,116,139,0.10)" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5 3"/>`;
+    let htmlD = `<circle cx="${cx}" cy="${cy}" r="${rFixed}" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
+                 <ellipse cx="${cx}" cy="${cy}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="rgba(14,124,134,0.12)" stroke="#0e7c86" stroke-width="2"/>`;
+
+    for (const p of active) {
+      const dx = p.x - cx, dy = p.y - cy;
+      const inF = (dx*dx + dy*dy) <= rFixed*rFixed;
+      const inD = ((dx*dx)/(rx*rx) + (dy*dy)/(ry*ry)) <= 1.0;
+      if (p.kind === 'hand') { totHand++; if (inF) fHand++; if (inD) dHand++; }
+      if (p.kind === 'torso') { if (inF) fTorso++; if (inD) dTorso++; }
+
+      const colF = p.kind === 'hand' ? (inF ? '#334155' : '#c85a32') : (inF ? '#334155' : '#94a3b8');
+      const rPtF = (p.kind === 'hand' && !inF) ? 3.8 : 2.6;
+      htmlF += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${rPtF}" fill="${colF}" opacity="${inF || p.kind==='hand' ? 0.95 : 0.45}"/>`;
+
+      const colD = (p.kind === 'hand' && inD) ? '#0e7c86' : (inD ? '#334155' : '#94a3b8');
+      const rPtD = (p.kind === 'hand' && inD) ? 4.0 : 2.6;
+      htmlD += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${rPtD}" fill="${colD}" opacity="${inD ? 0.95 : 0.42}"/>`;
+    }
+
+    const plus = `<path d="M${cx-6} ${cy}h12M${cx} ${cy-6}v12" stroke="#0f172a" stroke-width="2"/>`;
+    svgF.innerHTML = htmlF + plus + `<text x="14" y="198" font-size="11" fill="#64748b">Torso pts inside: ${fTorso}</text>`;
+    svgD.innerHTML = htmlD + plus + `<text x="14" y="198" font-size="11" fill="#0e7c86">Torso clutter: ${dTorso} (tight ⊥ axis)</text>`;
+
+    fixedStat.textContent = `Hand captured: ${fHand}/${totHand}`;
+    daeeqStat.textContent = `Hand captured: ${dHand}/${totHand}`;
+  }
+
+  slider.addEventListener('input', render);
+  render();
+})();
+
+// 2. Interactive Benchmark Table Tabs
+(function() {
+  const wrap = document.getElementById('benchTableWrap');
+  const tables = {
+    main: `<table class="bench">
+      <thead><tr><th>Benchmark</th><th>Sensing Regime</th><th class="num">ACTIVE-PC (Static EEQ)</th><th class="num">DEAR-Net (Ours)</th><th class="num">Gain</th></tr></thead>
+      <tbody>
+        <tr class="ours"><td>ACTIVE (12&times;768)</td><td>Mobile-robot RGB-D (30 cls)</td><td class="num">60.10%</td><td class="num">61.79%</td><td class="num gain">+1.69 pp</td></tr>
+        <tr><td>ACTIVE (12&times;512)</td><td>Mobile-robot RGB-D (30 cls)</td><td class="num">58.97%</td><td class="num">60.35%</td><td class="num gain">+1.38 pp</td></tr>
+        <tr class="ours"><td>HmPEAR (12&times;512)</td><td>Outdoor LiDAR (40 cls)</td><td class="num">76.2%</td><td class="num">78.5%</td><td class="num gain">+2.3 pp</td></tr>
+        <tr class="ours"><td>JRDB-Act (12&times;128)</td><td>Social-robot Multi-Label mAP</td><td class="num">34.7%</td><td class="num">37.0%</td><td class="num gain">+2.3 mAP</td></tr>
+        <tr><td>NTU RGB+D 60 (X-Sub / X-View)</td><td>Fixed third-person depth</td><td class="num">91.7% / 96.8%</td><td class="num">92.3% / 97.1%</td><td class="num gain">+0.6 / +0.3</td></tr>
+      </tbody>
+    </table>`,
+    ablation: `<table class="bench">
+      <thead><tr><th>Configuration (ACTIVE 12&times;768)</th><th>Query Geometry</th><th>Control Placement</th><th class="num">Top-1 (%)</th><th class="num">&Delta; vs. Full</th></tr></thead>
+      <tbody>
+        <tr><td>Fixed ball</td><td>Isotropic sphere</td><td>None</td><td class="num">56.36</td><td class="num">&minus;5.43</td></tr>
+        <tr><td>Static EEQ (ACTIVE-PC)</td><td>Shared static ellipsoid</td><td>None</td><td class="num">60.10</td><td class="num">&minus;1.69</td></tr>
+        <tr><td>DA-EEQ only</td><td>DA-EEQ (18 scalars)</td><td>None</td><td class="num">60.72</td><td class="num">&minus;1.07</td></tr>
+        <tr><td>DA-EEQ + Post-logit gate</td><td>DA-EEQ</td><td>After classifier</td><td class="num">59.04</td><td class="num">&minus;2.75</td></tr>
+        <tr><td>DA-EEQ + Post-feature gate</td><td>DA-EEQ</td><td>After transformer</td><td class="num">60.37</td><td class="num">&minus;1.42</td></tr>
+        <tr><td>DA-EEQ + SA-MR</td><td>DA-EEQ</td><td>Inside attention</td><td class="num">61.66</td><td class="num">&minus;0.13</td></tr>
+        <tr class="ours"><td>Full DEAR-Net (+ BSL)</td><td>DA-EEQ</td><td>Inside attention + BSL</td><td class="num">61.79</td><td class="num gain">+0.00</td></tr>
+      </tbody>
+    </table>`,
+    efficiency: `<table class="bench">
+      <thead><tr><th>Configuration (RTX 4090, FP32, 12&times;768)</th><th class="num">Params (M)</th><th class="num">Latency (ms) &darr;</th><th class="num">Clips/s &uarr;</th><th class="num">Peak Mem (MiB) &darr;</th></tr></thead>
+      <tbody>
+        <tr><td>Fixed ball</td><td class="num">57.594</td><td class="num">20.74</td><td class="num">213.42</td><td class="num">1346.5</td></tr>
+        <tr><td>Static EEQ (ACTIVE-PC)</td><td class="num">57.594</td><td class="num">21.43</td><td class="num">207.85</td><td class="num">1567.2</td></tr>
+        <tr><td>DA-EEQ only</td><td class="num">57.594</td><td class="num">21.25</td><td class="num">226.31</td><td class="num">1346.5</td></tr>
+        <tr><td>Post-feature gate</td><td class="num">58.385</td><td class="num">21.47</td><td class="num">226.11</td><td class="num">1350.1</td></tr>
+        <tr><td>Post-logit gate</td><td class="num">58.385</td><td class="num">21.43</td><td class="num">214.33</td><td class="num">1350.0</td></tr>
+        <tr class="ours"><td>Full DEAR-Net (1.39% control params)</td><td class="num">57.594</td><td class="num">22.12 (+0.69)</td><td class="num">217.85</td><td class="num">1569.6</td></tr>
+      </tbody>
+    </table>`
+  };
+  wrap.innerHTML = tables.main;
+  document.querySelectorAll('.seg button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.seg button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      wrap.innerHTML = tables[btn.dataset.tab];
+    });
+  });
+})();
+
+// 3. Header Scrollspy
+window.addEventListener('scroll', () => {
+  const ids = ['pipeline', 'daeeq-lab', 'benchmarks', 'method'];
+  let cur = ids[0];
+  for (const id of ids) {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= 140) cur = id;
+  }
+  document.querySelectorAll('.pill').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+}, { passive: true });
+</script>
+</body>
+</html>
