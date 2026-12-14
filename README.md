@@ -1,6 +1,6 @@
-# DEAR-Net: Depth-Adaptive Elastic Attention Routing for 4D Point Cloud Action Recognition
+# DEAR-Net: Depth-Adaptive Elastic Ellipsoidal Query and Sample-Adaptive Routing for Embodied 4D Point-Cloud Action Recognition
 
-[![Project Page](https://img.shields.io/badge/Project%20Page-DEAR--Net-0E7C86?style=for-the-badge)](https://lpm1001.github.io/DEAR-Net/)
+[![Project Page](https://img.shields.io/badge/Project%20Page-DEAR--Net-0072B2?style=for-the-badge)](https://lpm1001.github.io/DEAR-Net/)
 
 Official PyTorch implementation of **DEAR-Net** (built upon the hierarchical multi-granularity 4D point-cloud backbone of [ACTIVE-PC](https://github.com/wangzy01/ACTIVE-Action-from-Robotic-View)).
 
