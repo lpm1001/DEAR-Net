@@ -127,7 +127,7 @@
     /* On This Page TOC Cards */
     .toc-sec { padding: 32px 0 42px; }
     .toc-h { font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 14px; }
-    .toc-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; list-style: none; }
+    .toc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; list-style: none; }
     @media (max-width: 960px) { .toc-grid { grid-template-columns: repeat(2, 1fr); } }
     .toc-card {
       display: flex; flex-direction: column; height: 100%;
@@ -233,9 +233,10 @@
       <ol class="pills">
         <li><a class="pill active" href="#pipeline"><span class="n">01</span>Pipeline</a></li>
         <li><a class="pill" href="#daeeq-lab"><span class="n">02</span>DA-EEQ</a></li>
-        <li><a class="pill" href="#visuals"><span class="n">03</span>Visual Analysis</a></li>
+        <li><a class="pill" href="#visuals"><span class="n">03</span>Visuals</a></li>
         <li><a class="pill" href="#benchmarks"><span class="n">04</span>Benchmarks</a></li>
-        <li><a class="pill" href="#method"><span class="n">05</span>Method &amp; Code</a></li>
+        <li><a class="pill" href="#supplementary"><span class="n">05</span>Supplement</a></li>
+        <li><a class="pill" href="#method"><span class="n">06</span>Method &amp; Code</a></li>
       </ol>
     </nav>
   </div>
@@ -250,8 +251,8 @@
     <div class="actions">
       <a class="btn btn-solid" href="https://github.com/lpm1001/DEAR-Net">Code on GitHub</a>
       <a class="btn btn-blue" href="#visuals">Visual Analysis Gallery</a>
+      <a class="btn" href="#supplementary">Supplementary Results</a>
       <a class="btn" href="#daeeq-lab">Interactive DA-EEQ Explorer</a>
-      <a class="btn" href="#benchmarks">Four Benchmarks</a>
     </div>
 
     <!-- Hero Full-Pipeline Concept Video & Motivation Teaser Toggle -->
@@ -302,7 +303,8 @@
       <li><a class="toc-card" href="#daeeq-lab"><span class="toc-top"><span class="toc-n">02</span><span class="mk">Interactive</span></span><span class="toc-t">DA-EEQ Query Analysis</span><span class="toc-d">Live distance slider + real full-body Near/Mid/Sparse query geometry.</span></a></li>
       <li><a class="toc-card" href="#visuals"><span class="toc-top"><span class="toc-n">03</span><span class="mk">Gallery</span></span><span class="toc-t">Visual Analysis</span><span class="toc-d">Multi-scene gallery (6 scenes), attention heatmaps &amp; t-SNE clusters.</span></a></li>
       <li><a class="toc-card" href="#benchmarks"><span class="toc-top"><span class="toc-n">04</span><span class="mk">Interactive</span></span><span class="toc-t">Four Benchmarks</span><span class="toc-d">ACTIVE (incl. STS-Mixer &amp; MotionPDE), HmPEAR, JRDB-Act, NTU 60.</span></a></li>
-      <li><a class="toc-card" href="#method"><span class="toc-top"><span class="toc-n">05</span><span class="mk">Architecture</span></span><span class="toc-t">Method &amp; Code</span><span class="toc-d">Updated architecture figure, module summary &amp; training commands.</span></a></li>
+      <li><a class="toc-card" href="#supplementary"><span class="toc-top"><span class="toc-n">05</span><span class="mk">Supplement</span></span><span class="toc-t">Supplementary Diagnostics</span><span class="toc-d">Calibration (ECE), McNemar significance, 30-class &Delta;CM, robustness &amp; tensors.</span></a></li>
+      <li><a class="toc-card" href="#method"><span class="toc-top"><span class="toc-n">06</span><span class="mk">Architecture</span></span><span class="toc-t">Method &amp; Code</span><span class="toc-d">Updated architecture figure, module summary &amp; training commands.</span></a></li>
     </ol>
   </div>
 </section>
@@ -393,11 +395,57 @@
   </div>
 </section>
 
-<!-- Section 05: Architecture & Quick Start -->
-<section class="sec" id="method">
+<!-- Section 05: Supplementary Diagnostics (Figures S1-S6 & Tables S1-S5) -->
+<section class="sec" id="supplementary">
   <div class="wrap">
     <div class="sec-hd">
-      <div><p class="sec-n">05 &middot; Method &amp; Code</p><h2 class="sec-t">DEAR-Net Architecture &amp; Quick Start</h2></div>
+      <div><p class="sec-n">05 &middot; Supplementary Material</p><h2 class="sec-t">Calibration, Significance, Robustness &amp; Extended Diagnostics</h2></div>
+      <p class="sec-lead">Interactive viewer for supplementary figures (Figs.&nbsp;S1&ndash;S6) and tables (Tables&nbsp;S1&ndash;S5) on ACTIVE (13,082 test videos).</p>
+    </div>
+
+    <!-- Supplementary Figures Viewer -->
+    <div class="icard" style="margin-top:0;">
+      <div class="icard-hd">
+        <span class="icard-t">Supplementary Figures (Click Figure to Zoom)</span>
+        <div class="seg" role="tablist" id="suppFigTabs">
+          <button type="button" class="active" data-sfig="s3">Fig. S3 Calibration &amp; CI</button>
+          <button type="button" data-sfig="s2">Fig. S2 30-Class &amp; &Delta;CM</button>
+          <button type="button" data-sfig="s5">Fig. S5 Robustness</button>
+          <button type="button" data-sfig="s1">Fig. S1 3D Support</button>
+          <button type="button" data-sfig="s4">Fig. S4 3-Level Ellipsoids</button>
+          <button type="button" data-sfig="s6">Fig. S6 50-Epoch Dynamics</button>
+        </div>
+      </div>
+      <div class="fig-wrap">
+        <img id="suppFigImg" src="assets/fig_s3_calibration_significance.png" alt="Supplementary Fig. S3: Calibration, Paired Bootstrap, and Continuous Distance Profile" class="zoomable" />
+      </div>
+      <div class="teaser-cap" id="suppFigCap">
+        <b>Fig. S3 &mdash; Calibration, paired significance, and continuous distance profile (13,082 ACTIVE test videos).</b> (a) 15-bin reliability diagram: DEAR-Net cuts Expected Calibration Error nearly in half (<b>1.86%</b> vs. 3.58%). (b) 2,000-resample paired bootstrap distribution of Top-1 gain: 95% CI <b>[+0.92, +2.29] pp</b> (McNemar &chi;<sup>2</sup> = 21.95, <i>p</i> = 2.8&times;10<sup>&minus;6</sup>). (c) Six equal-count distance quantiles show strongest gains at both sensing extremes: closest (1.8&ndash;7.0&nbsp;m, <b>+2.76 pp</b>) and farthest (22.1&ndash;39.6&nbsp;m, <b>+2.67 pp</b>).
+      </div>
+    </div>
+
+    <!-- Supplementary Tables Viewer -->
+    <div class="icard" style="margin-top:22px;">
+      <div class="icard-hd">
+        <span class="icard-t">Supplementary Quantitative Tables</span>
+        <div class="seg" role="tablist" id="suppTabTabs">
+          <button type="button" class="active" data-stab="s2">Table S2 Calibration &amp; Sig.</button>
+          <button type="button" data-stab="s4">Table S4 Robustness</button>
+          <button type="button" data-stab="s3">Table S3 18 DA-EEQ Scalars</button>
+          <button type="button" data-stab="s5">Table S5 Layer Tensors</button>
+          <button type="button" data-stab="s1">Table S1 Full 30 Classes</button>
+        </div>
+      </div>
+      <div class="icard-bd" id="suppTableWrap" style="overflow-x:auto;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 06: Architecture & Quick Start -->
+<section class="sec alt" id="method">
+  <div class="wrap">
+    <div class="sec-hd">
+      <div><p class="sec-n">06 &middot; Method &amp; Code</p><h2 class="sec-t">DEAR-Net Architecture &amp; Quick Start</h2></div>
       <p class="sec-lead">Joint geometric and internal attention adaptation with zero inference overhead from BSL.</p>
     </div>
     <div class="card">
@@ -589,7 +637,119 @@ python train.py \
   });
 })();
 
-// 5. Lightbox for clicking any figure
+// 5. Supplementary Figures & Tables Interactive Viewers
+(function() {
+  const sImg = document.getElementById('suppFigImg');
+  const sCap = document.getElementById('suppFigCap');
+  const sFigs = {
+    s3: {
+      src: 'assets/fig_s3_calibration_significance.png',
+      cap: '<b>Fig. S3 &mdash; Calibration, paired significance, and continuous distance profile (13,082 ACTIVE test videos).</b> (a) 15-bin reliability diagram: DEAR-Net cuts Expected Calibration Error nearly in half (<b>1.86%</b> vs. 3.58%). (b) 2,000-resample paired bootstrap distribution of Top-1 gain: 95% CI <b>[+0.92, +2.29] pp</b> (McNemar &chi;<sup>2</sup> = 21.95, <i>p</i> = 2.8&times;10<sup>&minus;6</sup>). (c) Six equal-count distance quantiles show strongest gains at both sensing extremes: closest (1.8&ndash;7.0&nbsp;m, <b>+2.76 pp</b>) and farthest (22.1&ndash;39.6&nbsp;m, <b>+2.67 pp</b>).'
+    },
+    s2: {
+      src: 'assets/fig_s2_perclass_confusion.png',
+      cap: '<b>Fig. S2 &mdash; Complete 30-class breakdown and top-10 &Delta; confusion matrix (13,082 ACTIVE test videos).</b> (a) DEAR-Net improves or matches Static EEQ on <b>21/30 categories</b> (20 strictly positive), led by <i>Walking</i> (+11.1 pp), <i>Shrugging Shoulders</i> (+6.6 pp), <i>Looking Left</i> (+6.4 pp), <i>Calling Over</i> (+5.9 pp), <i>Shooing Away</i> (+4.7 pp), and <i>Texting</i> (+4.3 pp). (b) Positive teal diagonals confirm higher recall alongside suppressed off-diagonal confusions.'
+    },
+    s5: {
+      src: 'assets/fig_s5_robustness_operating.png',
+      cap: '<b>Fig. S5 &mdash; Inference-time perturbation robustness without retraining (13,082 ACTIVE test videos).</b> Across (a) point-sparsity stress sweep (768 &rarr; 64 points/frame), (b) realistic RGB-D Gaussian jitter (&sigma; &le; 0.02), and (c) partial surface occlusion (&le; 20%), DEAR-Net consistently leads Static EEQ across every non-degenerate operating point.'
+    },
+    s1: {
+      src: 'assets/fig_s1_multirange_support.png',
+      cap: '<b>Fig. S1 &mdash; Multi-range 3D local support comparison on real ACTIVE human point clouds.</b> Across Near (2,549 pts), Mid (442 pts), and Far (480 pts) sensing regimes at identical anchors (+), DA-EEQ recovers <b>+170</b>, <b>+82</b>, and <b>+104</b> distal limb points missed by the isotropic Fixed Ball (up to 2.3&times; local geometric evidence at far range).'
+    },
+    s4: {
+      src: 'assets/fig_s4_daeeq_hierarchy.png',
+      cap: '<b>Fig. S4 &mdash; Learned level-specific anisotropic DA-EEQ ellipsoids across branches.</b> Fine Level 1 (96 anchors) learns a compact limb-preserving ellipsoid (anisotropy 1.48&times;), while Medium Level 2 (48 anchors, 1.36&times;) and Coarse Level 3 (24 anchors, 1.70&times;) expand into regional and whole-body contextual supports.'
+    },
+    s6: {
+      src: 'assets/fig_s6_training_dynamics.png',
+      cap: '<b>Fig. S6 &mdash; 50-epoch optimization and temporal aggregation dynamics on ACTIVE (12&times;768).</b> (a) Clip Top-1, Clip Top-5, and Video Top-1 accuracy converge smoothly across the 10-epoch linear warm-up and learning-rate drops at epochs 20 and 30. (b) Multi-clip video probability averaging delivers a consistent <b>+9.4 pp</b> gain over single-clip Top-1 at convergence.'
+    }
+  };
+  document.querySelectorAll('#suppFigTabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#suppFigTabs button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const it = sFigs[btn.dataset.sfig];
+      sImg.src = it.src;
+      sCap.innerHTML = it.cap;
+    });
+  });
+
+  const stWrap = document.getElementById('suppTableWrap');
+  const sTables = {
+    s2: `<table class="bench">
+      <thead><tr><th>Model (13,082 ACTIVE Test Videos)</th><th class="num">Top-1 (%) &uarr;</th><th class="num">Top-3 (%) &uarr;</th><th class="num">Macro-F1 (%) &uarr;</th><th class="num">Brier &darr;</th><th class="num">ECE (%) &darr;</th><th class="num">Paired Wins</th></tr></thead>
+      <tbody>
+        <tr><td>Static EEQ (ACTIVE-PC)</td><td class="num">58.13</td><td class="num">79.23</td><td class="num">57.34</td><td class="num">0.5495</td><td class="num">3.58</td><td class="num">890</td></tr>
+        <tr class="ours"><td>DEAR-Net (Full)</td><td class="num">59.73</td><td class="num">79.46</td><td class="num">59.03</td><td class="num">0.5431</td><td class="num">1.86</td><td class="num">1,100</td></tr>
+        <tr><td><i>&Delta; (DEAR-Net &minus; Static EEQ)</i></td><td class="num gain">+1.61 pp</td><td class="num gain">+0.23 pp</td><td class="num gain">+1.69 pp</td><td class="num gain">&minus;0.0064</td><td class="num gain">&minus;1.72 pp</td><td class="num gain">+210 net (p=2.8e-6)</td></tr>
+      </tbody>
+    </table>`,
+    s4: `<table class="bench">
+      <thead><tr><th>Model (No Retraining)</th><th class="num">N=768</th><th class="num">N=512</th><th class="num">N=256</th><th class="num">N=128</th><th class="num">N=64</th><th class="num">Jitter 0.01</th><th class="num">Jitter 0.02</th><th class="num">Occ 10%</th><th class="num">Occ 20%</th></tr></thead>
+      <tbody>
+        <tr><td>Static EEQ</td><td class="num">58.13</td><td class="num">58.34</td><td class="num">56.95</td><td class="num">51.32</td><td class="num">36.32</td><td class="num">57.84</td><td class="num">56.54</td><td class="num">56.54</td><td class="num">54.72</td></tr>
+        <tr class="ours"><td>DEAR-Net</td><td class="num">59.73</td><td class="num">59.29</td><td class="num">57.32</td><td class="num">51.99</td><td class="num">36.32</td><td class="num">59.34</td><td class="num">57.34</td><td class="num">56.61</td><td class="num">55.15</td></tr>
+        <tr><td><i>&Delta; (pp)</i></td><td class="num gain">+1.61</td><td class="num gain">+0.95</td><td class="num gain">+0.37</td><td class="num gain">+0.67</td><td class="num">0.00</td><td class="num gain">+1.51</td><td class="num gain">+0.80</td><td class="num gain">+0.07</td><td class="num gain">+0.44</td></tr>
+      </tbody>
+    </table>`,
+    s3: `<table class="bench">
+      <thead><tr><th>Branch Level</th><th class="num">Anchors N<sub>&ell;</sub></th><th class="num">s<sup>0</sup><sub>x</sub></th><th class="num">s<sup>0</sup><sub>y</sub></th><th class="num">s<sup>0</sup><sub>z</sub></th><th class="num">&alpha;<sub>x</sub></th><th class="num">&alpha;<sub>y</sub></th><th class="num">&alpha;<sub>z</sub></th><th class="num">Anisotropy</th></tr></thead>
+      <tbody>
+        <tr><td>Level 1 (Fine)</td><td class="num">96</td><td class="num">2.712</td><td class="num">3.009</td><td class="num">2.160</td><td class="num">&minus;1.355</td><td class="num">&minus;1.387</td><td class="num">&minus;1.188</td><td class="num gain">1.48&times;</td></tr>
+        <tr><td>Level 2 (Medium)</td><td class="num">48</td><td class="num">0.077</td><td class="num">0.066</td><td class="num">0.050</td><td class="num">&minus;0.004</td><td class="num">+0.001</td><td class="num">+0.002</td><td class="num gain">1.36&times;</td></tr>
+        <tr><td>Level 3 (Coarse)</td><td class="num">24</td><td class="num">0.101</td><td class="num">0.068</td><td class="num">0.057</td><td class="num">&minus;0.009</td><td class="num">+0.001</td><td class="num">&minus;0.000</td><td class="num gain">1.70&times;</td></tr>
+      </tbody>
+    </table>`,
+    s5: `<table class="bench">
+      <thead><tr><th>Stage / Module</th><th>Operation Summary</th><th>Output Shape</th><th class="num">Params</th></tr></thead>
+      <tbody>
+        <tr><td>Input Normalization</td><td>Clip centering &amp; unit-ball scaling</td><td><code>(B, 12, 768, 3)</code></td><td class="num">0</td></tr>
+        <tr><td>DA-EEQ Scaling (&ell;=1,2,3)</td><td>Extent proxy q<sub>t</sub> &rarr; diagonal D<sub>&ell;,t</sub></td><td><code>3&times;(B, 6, 3)</code></td><td class="num">18</td></tr>
+        <tr><td>Point-Tube Embedding (&ell;=1/2/3)</td><td>FPS (96/48/24), K<sub>nbr</sub>=32, local MLP</td><td><code>(B, 6, N<sub>&ell;</sub>, 512)</code></td><td class="num">2.04M</td></tr>
+        <tr><td>SA-MR Token Routers</td><td>LN &rarr; 512&rarr;256 &rarr; GELU &rarr; K<sub>&ell;</sub> (16/8/4)</td><td><code>(B, M<sub>&ell;</sub>, K<sub>&ell;</sub>)</code></td><td class="num">404,252</td></tr>
+        <tr><td>SA-MR Sample Modulator</td><td>Concat [e<sub>1</sub>||e<sub>2</sub>||e<sub>3</sub>] &rarr; 256 &rarr; 3 (+ 3 &tau;<sub>&ell;</sub>)</td><td><code>(B, 3)</code></td><td class="num">397,318</td></tr>
+        <tr><td>Masked Transformers (&ell;=1,2,3)</td><td>5 layers/branch, 8 heads (d<sub>h</sub>=160), FFN 1024</td><td><code>(B, M<sub>&ell;</sub>, 512)</code></td><td class="num">54.69M</td></tr>
+        <tr><td>Pooling, Classifiers &amp; Fixed Fusion</td><td>Max (&ell;=1) / Mean (&ell;=2,3) &rarr; 0.25/0.25/0.50</td><td><code>(B, K<sub>cls</sub>)</code></td><td class="num">0.06M</td></tr>
+        <tr><td>BSL Regularizer (Training Only)</td><td>L<sub>sharp</sub> + L<sub>balance</sub> on &pi;<sup>(b)</sup></td><td>Scalar loss</td><td class="num">0 (infer)</td></tr>
+        <tr class="ours"><td>Total (Inference)</td><td>All adaptive controls = 1.39% (801,588 params)</td><td><code>(B, K<sub>cls</sub>)</code></td><td class="num">57.594M</td></tr>
+      </tbody>
+    </table>`,
+    s1: `<table class="bench">
+      <thead><tr><th>Category</th><th class="num">Static</th><th class="num">DEAR</th><th class="num">&Delta; (pp)</th><th style="padding-left:20px;">Category</th><th class="num">Static</th><th class="num">DEAR</th><th class="num">&Delta; (pp)</th></tr></thead>
+      <tbody>
+        <tr><td>Walking</td><td class="num">21.35</td><td class="num"><b>32.48</b></td><td class="num gain">+11.14</td><td style="padding-left:20px;">Rubbing Hands</td><td class="num">71.56</td><td class="num"><b>72.48</b></td><td class="num gain">+0.92</td></tr>
+        <tr><td>Shrugging Shoulders</td><td class="num">69.93</td><td class="num"><b>76.54</b></td><td class="num gain">+6.61</td><td style="padding-left:20px;">Waving</td><td class="num">75.29</td><td class="num"><b>75.98</b></td><td class="num gain">+0.69</td></tr>
+        <tr><td>Looking Left</td><td class="num">28.44</td><td class="num"><b>34.83</b></td><td class="num gain">+6.40</td><td style="padding-left:20px;">Arms Crossed</td><td class="num">74.32</td><td class="num"><b>75.00</b></td><td class="num gain">+0.68</td></tr>
+        <tr><td>Calling Over</td><td class="num">24.94</td><td class="num"><b>30.89</b></td><td class="num gain">+5.95</td><td style="padding-left:20px;">Thumbs Down</td><td class="num">47.86</td><td class="num"><b>48.53</b></td><td class="num gain">+0.68</td></tr>
+        <tr><td>Shooing Away</td><td class="num">45.66</td><td class="num"><b>50.33</b></td><td class="num gain">+4.68</td><td style="padding-left:20px;">Stretching</td><td class="num">94.48</td><td class="num"><b>94.94</b></td><td class="num gain">+0.46</td></tr>
+        <tr><td>Texting</td><td class="num">48.97</td><td class="num"><b>53.30</b></td><td class="num gain">+4.33</td><td style="padding-left:20px;">Touching Chin</td><td class="num">69.32</td><td class="num">69.32</td><td class="num">0.00</td></tr>
+        <tr><td>Shaking Head</td><td class="num">16.44</td><td class="num"><b>20.37</b></td><td class="num gain">+3.94</td><td style="padding-left:20px;">Thumbs Up</td><td class="num">38.53</td><td class="num">37.84</td><td class="num">&minus;0.69</td></tr>
+        <tr><td>Turning Clockwise</td><td class="num">72.05</td><td class="num"><b>75.68</b></td><td class="num gain">+3.64</td><td style="padding-left:20px;">Scratching Head</td><td class="num">89.69</td><td class="num">88.49</td><td class="num">&minus;1.20</td></tr>
+        <tr><td>Clapping</td><td class="num">53.29</td><td class="num"><b>56.92</b></td><td class="num gain">+3.63</td><td style="padding-left:20px;">Rightward</td><td class="num">60.00</td><td class="num">58.65</td><td class="num">&minus;1.35</td></tr>
+        <tr><td>Looking Right</td><td class="num">42.76</td><td class="num"><b>46.08</b></td><td class="num gain">+3.33</td><td style="padding-left:20px;">Grasping</td><td class="num">42.99</td><td class="num">41.38</td><td class="num">&minus;1.61</td></tr>
+        <tr><td>Drinking</td><td class="num">78.82</td><td class="num"><b>82.00</b></td><td class="num gain">+3.19</td><td style="padding-left:20px;">Phone Call</td><td class="num">81.71</td><td class="num">79.86</td><td class="num">&minus;1.85</td></tr>
+        <tr><td>Raising Arms</td><td class="num">83.26</td><td class="num"><b>85.09</b></td><td class="num gain">+1.83</td><td style="padding-left:20px;">Turning CCW</td><td class="num">63.07</td><td class="num">60.78</td><td class="num">&minus;2.29</td></tr>
+        <tr><td>Hands on Waist</td><td class="num">92.89</td><td class="num"><b>94.50</b></td><td class="num gain">+1.61</td><td style="padding-left:20px;">Touching</td><td class="num">47.98</td><td class="num">45.29</td><td class="num">&minus;2.69</td></tr>
+        <tr><td>Leftward</td><td class="num">63.12</td><td class="num"><b>64.71</b></td><td class="num gain">+1.58</td><td style="padding-left:20px;">Pointing Down</td><td class="num">47.71</td><td class="num">44.72</td><td class="num">&minus;2.98</td></tr>
+        <tr><td>Nodding</td><td class="num">35.83</td><td class="num"><b>37.19</b></td><td class="num gain">+1.36</td><td style="padding-left:20px;">Pointing Up</td><td class="num">61.82</td><td class="num">58.18</td><td class="num">&minus;3.64</td></tr>
+        <tr class="ours"><td colspan="4">Overall Paired Top-1 (20/30 improved, 1 tied)</td><td style="padding-left:20px;">All 13,082 Videos</td><td class="num">58.13</td><td class="num">59.73</td><td class="num gain">+1.61</td></tr>
+      </tbody>
+    </table>`
+  };
+  stWrap.innerHTML = sTables.s2;
+  document.querySelectorAll('#suppTabTabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#suppTabTabs button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      stWrap.innerHTML = sTables[btn.dataset.stab];
+    });
+  });
+})();
+
+// 6. Lightbox for clicking any figure
 (function() {
   const lb = document.getElementById('lightbox');
   const lbImg = document.getElementById('lbImg');
@@ -599,9 +759,9 @@ python train.py \
   lb.addEventListener('click', () => { lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true'); });
 })();
 
-// 6. Header Scrollspy
+// 7. Header Scrollspy
 window.addEventListener('scroll', () => {
-  const ids = ['pipeline', 'daeeq-lab', 'visuals', 'benchmarks', 'method'];
+  const ids = ['pipeline', 'daeeq-lab', 'visuals', 'benchmarks', 'supplementary', 'method'];
   let cur = ids[0];
   for (const id of ids) {
     const el = document.getElementById(id);
